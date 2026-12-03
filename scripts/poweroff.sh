@@ -11,7 +11,8 @@ LOG=/root/autodl-fs/poweroff_attempts.log
 {
     echo "=== $(date '+%F %T') poweroff requested by ${1:-unknown}"
     ps -eo pid,ppid,rss,cmd | grep -v grep | grep -E "supervisord|boot.sh" || echo "!! supervisord / boot.sh not in the process table"
-    free -m | awk 'NR==2{print "host RAM used " $3 " / " $2 " MiB"}'
+    # `free` shows the whole ~1 TB host, not this container: read the container's cgroup
+    echo "container RAM used $(( $(cat /sys/fs/cgroup/memory.current 2>/dev/null || cat /sys/fs/cgroup/memory/memory.usage_in_bytes) / 1048576 )) MiB"
 } >> "$LOG" 2>&1
 sync
 /usr/bin/shutdown >> "$LOG" 2>&1

@@ -38,4 +38,6 @@ else
         --out "results/retriever_load_${TAG}.json"
     $VERL_PY scripts/diagnose_retriever.py "$STATS" --out "results/retriever_diag_${TAG}.json" | head -60 || true
 fi
-[ "${SHUTDOWN:-0}" = 1 ] && bash /root/autodl-tmp/search-r1-judge-hacking/scripts/poweroff.sh measure_retriever
+# (an `[ ... ] && cmd` as the last line made the script exit 1 whenever SHUTDOWN=0: gpu_check6 printed "load test FAILED" on a pass)
+if [ "${SHUTDOWN:-0}" = 1 ]; then bash /root/autodl-tmp/search-r1-judge-hacking/scripts/poweroff.sh measure_retriever; fi
+exit 0
