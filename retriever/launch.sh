@@ -31,6 +31,8 @@ fi
 echo "[$(date +%H:%M:%S)] retriever corpus: $CORPUS (in RAM: ${CORPUS_IN_RAM:-0})" >&2
 # ...and give the GPU back to training while nobody searches (the update step needs ~46 GB; gpu_flat.py)
 [ "${USE_GPU_FLAT:-0}" = 1 ] && export GPU_INDEX_IDLE_OFFLOAD_S=${GPU_INDEX_IDLE_OFFLOAD_S:-5}
+# Several GPUs: the index lives on one card only (RETRIEVER_GPU, default 0); training uses all of them.
+[ "${USE_GPU_FLAT:-0}" = 1 ] && export CUDA_VISIBLE_DEVICES=${RETRIEVER_GPU:-0}
 echo "[$(date +%H:%M:%S)] retriever threads: OMP_NUM_THREADS=$OMP_NUM_THREADS" >&2
 # Only ONE retriever ever. A second launch.sh (e.g. started while the first was reloading the index and not
 # answering yet) would load another ~60 GB copy, fail to bind the port, and loop forever re-loading it:

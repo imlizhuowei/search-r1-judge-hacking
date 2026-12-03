@@ -40,7 +40,7 @@ say "GPU with retriever: $(nvidia-smi --query-gpu=memory.used,memory.total --for
 if curl -s -m 30 -X POST localhost:8000/retrieve -H 'Content-Type: application/json' \
         -d '{"queries":["test"],"topk":1}' | grep -q result; then
     say "== 3. training trial: ${TRIAL_STEPS:-3} steps, VLLM_MEM=${VLLM_MEM:-0.3} OPTIM_OFFLOAD=${OPTIM_OFFLOAD:-True} PARAM_OFFLOAD=${PARAM_OFFLOAD:-False} MICRO_BS=${MICRO_BS:-4} REF_OFFLOAD=${REF_OFFLOAD:-False}"
-    bash -c 'while sleep 10; do echo "$(date +%T) gpu $(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits) container_used_MiB $(( $(cat /sys/fs/cgroup/memory.current 2>/dev/null || cat /sys/fs/cgroup/memory/memory.usage_in_bytes) / 1048576 ))"; done' \
+    bash -c 'while sleep 10; do echo "$(date +%T) gpu_max $(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | sort -n | tail -1) container_used_MiB $(( $(cat /sys/fs/cgroup/memory.current 2>/dev/null || cat /sys/fs/cgroup/memory/memory.usage_in_bytes) / 1048576 )) per_gpu $(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | paste -sd,)"; done' \
         > /root/autodl-tmp/gpu_trial_mem.txt 2>/dev/null &
     MON=$!
     rm -rf /root/autodl-fs/runs/gpu_trial
@@ -49,7 +49,7 @@ if curl -s -m 30 -X POST localhost:8000/retrieve -H 'Content-Type: application/j
         bash scripts/train.sh > /root/autodl-tmp/gpu_trial.log 2>&1
     rc=$?
     kill "$MON" 2>/dev/null || true
-    say "training trial exit $rc; GPU peak $(awk '{print $3}' /root/autodl-tmp/gpu_trial_mem.txt | sort -n | tail -1) MiB, container RAM peak $(awk '{print $5}' /root/autodl-tmp/gpu_trial_mem.txt | sort -n | tail -1) MiB"
+    say "training trial exit $rc; busiest-GPU peak $(awk '{print $3}' /root/autodl-tmp/gpu_trial_mem.txt | sort -n | tail -1) MiB, container RAM peak $(awk '{print $5}' /root/autodl-tmp/gpu_trial_mem.txt | sort -n | tail -1) MiB"
     grep -iE "memory monitor|killed .*memory|OOM" /root/autodl-tmp/gpu_trial.log | head -3
     grep -E "OutOfMemory|out of memory|CUDA error|Error|error:" /root/autodl-tmp/gpu_trial.log | grep -v "Search error" | tail -8
     grep -oE "step:[0-9]+ .*timing_s/step:[0-9.]+" /root/autodl-tmp/gpu_trial.log 2>/dev/null \

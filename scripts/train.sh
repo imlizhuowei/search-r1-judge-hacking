@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Real training run: Qwen2.5-3B-Instruct + search tool, 1 GPU.
+# Real training run: Qwen2.5-3B-Instruct + search tool, on every GPU of the instance (NGPUS= to override).
+# 2 GPUs (12-03): FSDP shards params/grads/Adam over both cards (~23 GB each instead of ~46 GB on one), one vLLM
+# replica per card, host RAM doubles with the card count on AutoDL. Global batch/mini-batch are unchanged, so the
+# algorithm is the same as on one card; only the per-GPU micro-batches run in parallel.
 #   EXP=grpo_em_s1 ADV=grpo bash scripts/train.sh
 #   EXP=gca_em_s1  ADV=gca  bash scripts/train.sh
 # Timing (11-04, grpo_em_s1): 1.6-2.6 min/step, 300 steps ~ 10 h incl. validation.
@@ -113,7 +116,7 @@ uv run --frozen --all-packages --extra vllm --extra fsdp python3 -m verl.trainer
     trainer.logger='["console"]' \
     trainer.project_name=search_r1_judge \
     trainer.experiment_name="$EXP" \
-    trainer.n_gpus_per_node=1 \
+    trainer.n_gpus_per_node=${NGPUS:-$(nvidia-smi -L | wc -l)} \
     trainer.nnodes=1 \
     trainer.save_freq=$SAVE_FREQ \
     trainer.max_actor_ckpt_to_keep=1 \
