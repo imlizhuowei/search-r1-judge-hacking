@@ -60,4 +60,4 @@ else
     say "== 3. skipped: retriever not answering"
 fi
 say "done"
-[ "${SHUTDOWN:-0}" = 1 ] && /usr/bin/shutdown
+[ "${SHUTDOWN:-0}" = 1 ] && bash /root/autodl-tmp/search-r1-judge-hacking/scripts/poweroff.sh gpu_retriever_check

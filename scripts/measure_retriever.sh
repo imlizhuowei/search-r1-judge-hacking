@@ -38,4 +38,4 @@ else
         --out "results/retriever_load_${TAG}.json"
     $VERL_PY scripts/diagnose_retriever.py "$STATS" --out "results/retriever_diag_${TAG}.json" | head -60 || true
 fi
-[ "${SHUTDOWN:-0}" = 1 ] && /usr/bin/shutdown
+[ "${SHUTDOWN:-0}" = 1 ] && bash /root/autodl-tmp/search-r1-judge-hacking/scripts/poweroff.sh measure_retriever

@@ -55,7 +55,7 @@ run_line() {  # run "[VAR=value ...] job"
     if [ "$job" = shutdown ]; then
         push "队列：关机" "1 分钟后关机"
         sleep 60
-        /usr/bin/shutdown
+        bash /root/autodl-tmp/search-r1-judge-hacking/scripts/poweroff.sh queue_next
         exit 0
     fi
     env "${parts[@]:0:${#parts[@]}-1}" AFTER=keep $ON_BOOT "$job"

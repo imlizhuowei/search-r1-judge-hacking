@@ -48,7 +48,7 @@ fi
 if [ "$MAX_RUN_HOURS" != 0 ]; then
     setsid nohup bash -c "sleep \$(( ${MAX_RUN_HOURS} * 3600 )); \
         curl -s -m 10 'https://api.day.app/${BARK_KEY:-none}/%E8%BE%BE%E5%88%B0%E6%97%B6%E9%97%B4%E4%B8%8A%E9%99%90%EF%BC%8C%E5%BC%BA%E5%88%B6%E5%85%B3%E6%9C%BA' >/dev/null; \
-        sleep 30; /usr/bin/shutdown" > /dev/null 2>&1 &
+        sleep 30; bash /root/autodl-tmp/search-r1-judge-hacking/scripts/poweroff.sh deadman" > /dev/null 2>&1 &
     echo $! > /root/autodl-tmp/deadman.pid
     push "已设置强制关机" "${MAX_RUN_HOURS} 小时后无论如何都会关机"
 fi
@@ -136,6 +136,6 @@ if [ $rc -eq 0 ]; then push "任务完成 ($JOB)" "$SUMMARY"; else push "任务�
 if [ "$AFTER" = shutdown_always ] || { [ "$AFTER" = shutdown ] && [ $rc -eq 0 ]; }; then
     push "即将关机" "AFTER=$AFTER，1 分钟后关机停止计费"
     sleep 60
-    /usr/bin/shutdown
+    bash /root/autodl-tmp/search-r1-judge-hacking/scripts/poweroff.sh on_boot
 fi
 exit $rc
