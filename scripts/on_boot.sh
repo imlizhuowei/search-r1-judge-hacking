@@ -69,7 +69,7 @@ setsid nohup bash /root/autodl-tmp/memmon.sh >> /root/autodl-tmp/mem.log 2>&1 < 
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || { push "没有 GPU" "nvidia-smi 失败"; exit 1; }
 command -v uv > /dev/null || { push "找不到 uv" "PATH=$PATH"; exit 1; }
 [ -x "$RETRIEVER_PY" ] || { push "找不到检索环境" "$RETRIEVER_PY"; exit 1; }
-git pull -q || true
+# code arrives as git bundles uploaded by hand (GitHub is unreliable from AutoDL; a hanging pull blocked the job)
 bash scripts/apply_verl_patch.sh > /dev/null 2>&1 || true
 
 # 1. retriever (CPU faiss, ~64 GB RAM; first start rescans corpus offsets)
